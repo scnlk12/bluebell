@@ -2,8 +2,10 @@ package main
 
 import (
 	"bluebell/controller"
+	"bluebell/dao/mysql"
 	"bluebell/pkg/snowflake"
 	"bluebell/router"
+	"bluebell/setting"
 	"fmt"
 )
 
@@ -12,27 +14,27 @@ import (
 
 func main() {
 	// 加载配置
-	err := setting.Init(); err != nil{
-		fmt.Println("load config failed, err:#{err}\n")
+	if err := setting.Init(); err != nil {
+		fmt.Printf("load config failed, err:%v\n", err)
 		return
 	}
 	if err := logger.Init(setting.Conf.LogConfig); err != nil {
-		fmt.Println("init logger failed, err:#{err}\n")
+		fmt.Printf("init logger failed, err:%v\n", err)
 		return
 	}
 	if err := mysql.Init(setting.Conf.MySQLConfig); err != nil {
-		fmt.Println("init mysql failed, err:#{err}\n")
+		fmt.Printf("init mysql failed, err:%v\n", err)
 		return
 	}
 	defer mysql.Close() // 程序退出关闭数据库连接
 	if err := redis.Init(setting.Conf.RedisConfig); err != nil {
-		fmt.Println("init redis failed, err:#{err}\n")
+		fmt.Printf("init redis failed, err:%v\n", err)
 		return
 	}
 	defer redis.Close()
 
 	if err := snowflake.Init(setting.Conf.StartTime, setting.Conf.MachineID); err != nil {
-		fmt.Printf("init snowflake failed, err:#{err}\n")
+		fmt.Printf("init snowflake failed, err:%v\n", err)
 		return
 	}
 	// 初始化gin框架内置的校验器使用的翻译器
@@ -44,7 +46,7 @@ func main() {
 	r := router.SetupRouter()
 	err := r.Run(fmt.Sprintf(":%d", setting.Conf.Port))
 	if err != nil {
-		fmt.Printf("run server failed, err:#{err}\n")
+		fmt.Printf("run server failed, err:%v\n", err)
 		return
 	}
 }
